@@ -58,7 +58,7 @@ if st.button("Predict Churn", type="primary"):
         'TotalCharges': TotalCharges
     }
     try:
-        response = requests.post("http://127.0.0.1:8000/predict", json=customer_dict)
+        response = requests.post("https://telco-churn-api-ya83.onrender.com/predict", json=customer_dict)
         result = response.json()
         prob = result['churn_probability']
         pred = result['churn_prediction']
