@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import requests
+import matplotlib.pyplot as plt
 
 st.set_page_config(page_title="Predict", page_icon="🔮", layout="wide")
 st.title("🔮 Churn Predictor")
@@ -59,6 +60,7 @@ if st.button("Predict Churn", type="primary"):
     }
     try:
         response = requests.post("https://telco-churn-api-ya83.onrender.com/predict", json=customer_dict)
+        #response = requests.post("http://127.0.0.1:8000/predict", json=customer_dict)
         result = response.json()
         prob = result['churn_probability']
         pred = result['churn_prediction']
@@ -67,5 +69,22 @@ if st.button("Predict Churn", type="primary"):
             st.error(f"⚠️ High Churn Risk — Probability: {prob:.1%}")
         else:
             st.success(f"✅ Low Churn Risk — Probability: {prob:.1%}")
+        
+        shap_values = result['shap_values']
+        shap_df = pd.DataFrame(list(shap_values.items()), columns=['Feature', 'SHAP Value'])
+        shap_df['Absolute'] = shap_df['SHAP Value'].abs()
+        shap_df = shap_df.sort_values('Absolute', ascending=False).head(10)
+        shap_df = shap_df.sort_values('SHAP Value')
+        
+        colors = ['#ff4444' if x > 0 else '#00cc44' for x in shap_df['SHAP Value']]
+
+        fig, ax = plt.subplots(figsize=(8,6))
+        ax.barh(shap_df['Feature'], shap_df['SHAP Value'], color=colors)
+        ax.axvline(x=0, color='white', linewidth=0.8)
+        ax.set_xlabel('SHAP Value')
+        ax.set_title('Top 10 Features Influencing This Prediction')
+        plt.tight_layout()
+        st.pyplot(fig, use_container_width=True)
+
     except:
         st.warning("⚠️ Could not connect to prediction API. Make sure FastAPI is running.")

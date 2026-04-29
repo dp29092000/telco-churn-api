@@ -27,8 +27,9 @@ class CustomerInput(BaseModel):
 async def prediction(cinp: CustomerInput):
     cinp_dict = cinp.model_dump()
     cinp_df = pd.DataFrame([cinp_dict])
-    a, b = predict_churn(cinp_df)
+    a, b, c = predict_churn(cinp_df)
     return {
     "churn_probability": round(float(a[0]), 3),
-    "churn_prediction": int(b[0])
+    "churn_prediction": int(b[0]),
+    "shap_values": c
     }
