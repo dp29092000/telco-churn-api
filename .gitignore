@@ -2,3 +2,5 @@ venv/
 __pycache__/
 *.pyc
 .env
+batch_input.csv
+batch_output.csv
