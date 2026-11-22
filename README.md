@@ -161,4 +161,3 @@ Output: `batch_output.csv` (customerID, churn_probability, churn_prediction)
 
 **Prasanna D**  
 B.Tech, IIT Gandhinagar (2022)
-Incoming MS Applied Machine Learning — University of Maryland, Fall 2026
